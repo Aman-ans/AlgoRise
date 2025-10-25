@@ -29,7 +29,16 @@ module.exports = {
         elevation2: '0 4px 12px rgba(0,0,0,0.08)',
         elevation3: '0 10px 24px rgba(0,0,0,0.12)',
       },
+      keyframes: {
+        'pulse-subtle': {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.8' },
+        },
+      },
+      animation: {
+        'pulse-subtle': 'pulse-subtle 2s ease-in-out infinite',
+      },
     },
   },
-  plugins: [],
+  plugins: [require('tailwindcss-animate')],
 };

@@ -1,13 +1,38 @@
-import { cn } from "@/lib/utils"
+import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
 
-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+export function Skeleton({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      data-slot="skeleton"
-      className={cn("bg-accent animate-pulse rounded-md", className)}
+      className={cn('animate-pulse rounded-md bg-muted', className)}
       {...props}
     />
-  )
+  );
 }
 
-export { Skeleton }
+export function ShimmerSkeleton({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <motion.div
+      initial={{ backgroundPosition: '-200% 0' }}
+      animate={{
+        backgroundPosition: '200% 0',
+        transition: {
+          duration: 1.5,
+          repeat: Infinity,
+          ease: 'linear',
+        },
+      }}
+      className={cn(
+        'rounded-md bg-gradient-to-r from-muted via-muted/50 to-muted bg-[length:200%_100%]',
+        className
+      )}
+      {...props}
+    />
+  );
+}
