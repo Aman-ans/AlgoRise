@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { motion, AnimatePresence } from 'framer-motion';
+import { fadeIn, scaleIn } from '@/lib/animation-config';
 
 const getJSON = (url: string) => fetch(url).then(r => r.json());
 const postJSON = (url: string, body: any) =>
@@ -90,7 +92,9 @@ export function Speedrun() {
       <CardHeader className='pb-2'>
         <CardTitle className='flex items-center justify-between'>
           <span>Speedrun Mode</span>
-          <Badge variant='secondary'>{difficulty}</Badge>
+          <Badge variant='secondary' aria-label={`Difficulty level ${difficulty}`}>
+            {difficulty}
+          </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className='space-y-3'>
@@ -99,12 +103,14 @@ export function Speedrun() {
             <Label className='text-sm text-muted-foreground'>
               Select difficulty
             </Label>
-            <div className='mt-2 grid grid-cols-3 gap-2'>
+            <div className='mt-2 grid grid-cols-3 gap-2' role='group' aria-label='Difficulty selection'>
               {(['Easy', 'Medium', 'Hard'] as const).map(d => (
                 <Button
                   key={d}
                   variant={d === difficulty ? 'default' : 'outline'}
                   onClick={() => setDifficulty(d)}
+                  aria-pressed={d === difficulty}
+                  aria-label={`Select ${d} difficulty`}
                 >
                   {d}
                 </Button>
@@ -112,33 +118,65 @@ export function Speedrun() {
             </div>
           </div>
           <div>
-            <Label className='text-sm text-muted-foreground'>Time</Label>
-            <Input readOnly value={fmt(seconds)} className='mt-2' />
+            <Label className='text-sm text-muted-foreground' htmlFor='speedrun-timer'>
+              Time
+            </Label>
+            <Input
+              id='speedrun-timer'
+              readOnly
+              value={fmt(seconds)}
+              className='mt-2'
+              aria-label={`Timer ${fmt(seconds)}`}
+              aria-live='off'
+            />
           </div>
         </div>
-        <div className='rounded-md border p-3'>
-          <p className='text-sm text-muted-foreground'>Current</p>
-          {current ? (
-            <div className='flex flex-wrap items-center gap-2'>
-              <p className='font-medium'>{current.name}</p>
-              {typeof current.rating === 'number' && (
-                <Badge>CF {current.rating}</Badge>
-              )}
-              {current.tags?.slice(0, 3).map((t: string) => (
-                <Badge key={t} variant='outline'>
-                  {t}
-                </Badge>
-              ))}
-            </div>
-          ) : (
-            <p className='text-sm text-muted-foreground'>
-              Press Start to fetch a timed set.
-            </p>
-          )}
-        </div>
+        <motion.div
+          className='rounded-md border p-3'
+          variants={scaleIn}
+          initial='initial'
+          animate='animate'
+        >
+          <p className='text-sm text-muted-foreground mb-2'>Current</p>
+          <AnimatePresence mode='wait'>
+            {current ? (
+              <motion.div
+                key={`${current.contestId}${current.index}`}
+                variants={fadeIn}
+                initial='initial'
+                animate='animate'
+                exit='exit'
+                className='flex flex-wrap items-center gap-2'
+              >
+                <p className='font-medium'>{current.name}</p>
+                {typeof current.rating === 'number' && (
+                  <Badge aria-label={`Difficulty rating ${current.rating}`}>
+                    CF {current.rating}
+                  </Badge>
+                )}
+                {current.tags?.slice(0, 3).map((t: string) => (
+                  <Badge key={t} variant='outline' aria-label={`Tag ${t}`}>
+                    {t}
+                  </Badge>
+                ))}
+              </motion.div>
+            ) : (
+              <motion.p
+                key='empty'
+                variants={fadeIn}
+                initial='initial'
+                animate='animate'
+                exit='exit'
+                className='text-sm text-muted-foreground'
+              >
+                Press Start to fetch a timed set.
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </motion.div>
         <div className='flex gap-2'>
           {!running ? (
-            <Button className='flex-1' onClick={start}>
+            <Button className='flex-1' onClick={start} aria-label='Start speedrun'>
               Start
             </Button>
           ) : (
@@ -148,10 +186,11 @@ export function Speedrun() {
                 className='flex-1 bg-transparent'
                 onClick={next}
                 disabled={!problems.length}
+                aria-label='Next problem'
               >
                 Next
               </Button>
-              <Button className='flex-1' onClick={stop}>
+              <Button className='flex-1' onClick={stop} aria-label='End speedrun'>
                 End
               </Button>
             </>
@@ -163,6 +202,7 @@ export function Speedrun() {
               href={cfUrl(current.contestId, current.index)}
               target='_blank'
               rel='noopener noreferrer'
+              aria-label={`Open problem ${current.name} in Codeforces`}
             >
               Open Problem
             </a>

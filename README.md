@@ -47,6 +47,7 @@ npm start
 - **`DEPLOYMENT_CHECKLIST.md`** - Pre-launch checklist
 - **`DATABASE_SETUP_GUIDE.md`** - Database configuration guide
 - **`SMART_NOTIFICATIONS.md`** - Smart notifications implementation guide
+- **`TRAIN_ANIMATIONS_GUIDE.md`** - Train experience animations, accessibility & responsive design
 
 ## 🐛 Issues Fixed
 
